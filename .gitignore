@@ -1,0 +1,6 @@
+# Advent of Code asks people not to publish their puzzle inputs
+inputs/
+# your login cookie
+.session
+__pycache__/
+.venv/
