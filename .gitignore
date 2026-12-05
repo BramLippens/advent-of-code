@@ -1,5 +1,6 @@
 # Advent of Code asks people not to publish their puzzle inputs
 inputs/
+puzzles/
 # your login cookie
 .session
 __pycache__/

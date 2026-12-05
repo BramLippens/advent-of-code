@@ -26,6 +26,7 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parent.parent
 SOLUTIONS = ROOT / "solutions"
 INPUTS = ROOT / "inputs"
+PUZZLES = ROOT / "puzzles"  # cached puzzle text (git-ignored, like inputs)
 TEMPLATE = ROOT / "aoc" / "template.py"
 TOKEN_FILE = ROOT / ".session"
 
@@ -126,6 +127,40 @@ def submit(year: int, day: int, part: int, answer: str) -> None:
     match = re.search(r"<article><p>(.*?)</p></article>", html, re.S)
     msg = re.sub(r"<[^>]+>", "", match.group(1)) if match else html
     print(re.sub(r"\s+", " ", msg).strip())
+
+
+def puzzle_path(year: int, day: int) -> Path:
+    return PUZZLES / str(year) / f"day{day:02d}.html"
+
+
+def fetch_puzzle(year: int, day: int, force: bool = False) -> str:
+    """Puzzle description as HTML (only the <article> parts), cached in puzzles/.
+
+    The page you get while logged in also contains part 2 and your earlier
+    answers once part 1 is solved, so refresh it (force=True) after a star.
+    """
+    path = puzzle_path(year, day)
+    if path.exists() and not force:
+        return path.read_text()
+    wait = (unlock_time(year, day) - dt.datetime.now(EST)).total_seconds()
+    if wait > 0:
+        raise SystemExit(f"{year} day {day} unlocks in {dt.timedelta(seconds=int(wait))}.")
+    page = request(f"https://adventofcode.com/{year}/day/{day}")
+    articles = re.findall(r"<article\b.*?</article>", page, re.S)
+    answers = re.findall(r"<p>Your puzzle answer was.*?</p>", page, re.S)
+    html = "\n".join(articles + answers)
+    html = re.sub(r"<script\b.*?</script>", "", html, flags=re.S)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(html)
+    return html
+
+
+def stars(year: int, day: int) -> int:
+    """Stars earned for a day, judged from the cached puzzle page (0 if unknown)."""
+    path = puzzle_path(year, day)
+    if not path.exists():
+        return 0
+    return min(path.read_text().count("Your puzzle answer was"), 2)
 
 
 # ------------------------------------------------------------------- solutions
@@ -240,9 +275,13 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="aoc", description="Advent of Code runner")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
+    def number(text: str) -> int:
+        """Accept '2' as well as 'day02', so an editor can pass the file name."""
+        return int(text.removeprefix("day"))
+
     def year_day(p):
         p.add_argument("year", type=int, nargs="?")
-        p.add_argument("day", type=int, nargs="?")
+        p.add_argument("day", type=number, nargs="?")
 
     p = sub.add_parser("run", help="run a solution")
     year_day(p)

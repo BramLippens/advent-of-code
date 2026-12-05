@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AoC Workbench</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <span class="brand">AoC Workbench</span>
+    <button id="prev" title="Previous day (Alt+←)">‹</button>
+    <select id="year" aria-label="Year"></select>
+    <select id="day" aria-label="Day"></select>
+    <button id="next" title="Next day (Alt+→)">›</button>
+    <button id="toggle-overview" title="All years and days">Overview</button>
+    <span id="stars" class="stars" title="Stars for this day"></span>
+    <a id="aoc-link" target="_blank" rel="noopener">open on adventofcode.com ↗</a>
+  </header>
+
+  <section id="overview" hidden></section>
+
+  <main>
+    <section id="left">
+      <nav class="tabs">
+        <button data-tab="puzzle" class="active">Puzzle</button>
+        <button data-tab="input">Input</button>
+        <button id="refresh" title="Download the puzzle text again (after earning a star)">↻ Refresh</button>
+      </nav>
+      <article id="puzzle" class="pane"></article>
+      <pre id="input" class="pane" hidden></pre>
+    </section>
+
+    <div id="divider" title="Drag to resize"></div>
+
+    <section id="right">
+      <div class="toolbar">
+        <button id="save" title="Ctrl+S">Save</button>
+        <button id="run-example" class="primary" title="Ctrl+Enter">▶ Example</button>
+        <button id="run-real" class="primary" title="Ctrl+Shift+Enter">▶ Input</button>
+        <button id="stop" disabled>■ Stop</button>
+        <span class="spacer"></span>
+        <button id="submit1" disabled>Submit part 1</button>
+        <button id="submit2" disabled>Submit part 2</button>
+        <button id="commit" title="git commit + push this day">Commit</button>
+        <span id="dirty" title="Unsaved changes"></span>
+      </div>
+      <div id="editor"></div>
+      <pre id="output">Pick a day and press ▶ Example (Ctrl+Enter).</pre>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

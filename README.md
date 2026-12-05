@@ -38,3 +38,16 @@ example from the puzzle text into `EXAMPLE`; if part 2 has a different example, 
 - Inputs are downloaded once and cached; the tool refuses to fetch before a puzzle unlocks
   (midnight US Eastern = 06:00 CET).
 - Set `AOC_USER_AGENT` to add your contact info to requests, as the AoC creator asks of tools.
+
+## Web editor (AoC Workbench)
+`web/` is a small Flask app: puzzle text on the left, a code editor on the right,
+buttons to run on the example or real input, submit, and commit + push a day.
+It works on the same files as `./aoc.sh`, and runs solutions through it.
+
+- Locally: `python -m venv .venv && .venv/bin/pip install flask && .venv/bin/python -m web.app`
+  then open http://127.0.0.1:8890
+- Docker: `docker build -f web/Dockerfile -t aoc-workbench .` and mount this folder at `/repo`
+  (runs on port 8000). Set `RUN_TIMEOUT` (seconds, default 120) or `GIT_PUSH=0` if you like.
+- Shortcuts: Ctrl+S save, Ctrl+Enter run example, Ctrl+Shift+Enter run real input,
+  Alt+←/→ previous/next day. Hover an example block in the puzzle → "→ EXAMPLE".
+- Puzzle text is cached in `puzzles/` (git-ignored); press ↻ Refresh after earning a star.
