@@ -8,10 +8,12 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/* \
  && pip install --no-cache-dir flask gunicorn
 
-ENV HOME=/home/app \
-    PYTHONDONTWRITEBYTECODE=1 \
+# uid 1000 matches the usual first user on the host, so files stay owned by you.
+# ssh (for git push) refuses to run for a uid without an account, so make one.
+RUN useradd --uid 1000 --create-home --home-dir /home/app app
+USER app
+ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
-RUN mkdir -p /home/app && chmod 777 /home/app
 
 WORKDIR /repo
 EXPOSE 8000
